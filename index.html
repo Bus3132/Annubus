@@ -34,6 +34,9 @@
   --warn-ink: #f7d68a;
   --danger: #ff8a80;
   --chip: #22305f;
+  --urg: #ff7a59;
+  --urg-ink: #2a0d03;
+  --ic-phone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 15.5c-1.2 0-2.4-.2-3.6-.6a1 1 0 0 0-1 .25l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .25-1A11.4 11.4 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z'/%3E%3C/svg%3E");
   --shadow: none;
   --c1: #86aef5; --c2: #f2a65a; --c3: #b39cf0; --c4: #5fcfbd; --c5: #f08aa9; --c6: #a7b0c2; --c7: #7fcf86; --c8: #e0b070; --c9: #79c3ec; --c10: #d9c860;
   --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
@@ -94,12 +97,12 @@ main { padding-block: 14px 60px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; box-shadow: var(--shadow); transition: border-color .15s; }
 .card.open { border-color: var(--accent); }
 .card-head { display: flex; align-items: center; gap: 10px; padding: 11px 12px 11px 14px; cursor: pointer; min-width: 0; }
-.card-head:hover .ct-name { color: var(--accent); }
+.card:not(.open) .card-head:hover .ct-name { color: var(--accent); }
 .card-toggle { flex: 1; min-width: 0; border: 0; background: none; padding: 0; margin: 0; text-align: left; display: grid; gap: 2px; cursor: pointer; color: inherit; }
 .ct-name { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
 .quickwrap { flex: none; display: inline-flex; align-items: center; gap: 6px; }
 .quick { font-size: 15px; }
-.card.open .quickwrap { display: none; }
+.card.open .tel.quick { display: none; }
 .call { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-left: 6px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); vertical-align: middle; flex: none; }
 .call:hover { filter: brightness(1.1); }
 .call svg { width: 17px; height: 17px; }
@@ -303,18 +306,20 @@ header.top::after { display: none; }
 .cats .cat { border: 2px solid var(--ink); background: transparent; color: var(--ink); border-radius: 2px; font-family: var(--font-display); font-size: 16px; letter-spacing: .06em; text-transform: uppercase; padding: 7px 13px; min-height: 42px; }
 .cats .cat:nth-child(3n+1) { transform: rotate(-1.5deg); }
 .cats .cat:nth-child(3n+2) { transform: rotate(1.2deg); }
-.cats .cat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cats .cat[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats .cat.urg { border-color: var(--urg); color: var(--urg); }
+.cats .cat.urg[aria-pressed="true"] { background: var(--urg); color: var(--urg-ink); }
 .cats .cat.home { background: var(--blue); border-color: var(--blue); color: #fff; }
 .cats .cat .n { font-family: var(--font-body); font-weight: 700; }
 .btn { border-radius: 4px; }
 main { padding-block: 16px 110px; }
-.letter { font-size: 44px; font-weight: 400; line-height: .95; margin-top: 10px; }
+.letter { font-size: 32px; font-weight: 400; line-height: .95; margin-top: 10px; color: var(--muted); }
 .letter::after { background: var(--line); }
 .card { border: 2px solid transparent; border-radius: 6px; }
-.card.open { border-color: var(--accent); box-shadow: 6px 6px 0 var(--blue); }
+.card.open { border-color: #4a6fd8; box-shadow: 6px 6px 0 var(--blue); }
 .ct-name { font-family: var(--font-body); font-weight: 700; }
-.card.open .ct-name { font-family: var(--font-display); font-weight: 400; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; }
-.tag { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.card.open .ct-name { font-size: 18px; color: var(--ink); }
+.tag { font-size: 13px; }
 .call { width: 46px; height: 46px; background: var(--accent); color: var(--accent-ink); }
 .call svg { width: 21px; height: 21px; }
 .card-body { border-top: 2px dashed var(--line); }
@@ -328,14 +333,19 @@ main { padding-block: 16px 110px; }
 .toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 420px) { .brand-text h1 { font-size: 28px; } .brand { gap: 10px; } .logo, .logo img { height: 46px; width: 46px; } }
 .brand-text h1 { white-space: nowrap; overflow: hidden; }
-.letter.grp { font-size: 22px; text-transform: uppercase; letter-spacing: .03em; gap: 10px; margin-top: 18px; }
+.letter.grp { font-family: var(--font-body); font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--ink); gap: 10px; margin-top: 18px; }
 .letter.grp:first-child { margin-top: 0; }
 .letter.grp small { font-family: var(--font-body); font-size: 13px; color: var(--muted); order: 2; }
 .letter.grp::after { order: 3; }
 .share-prev { white-space: pre-line; background: var(--bg); border: 2px dashed var(--line); border-radius: 6px; padding: 12px 14px; font-size: 15px; overflow-wrap: anywhere; }
 .share-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-acts .btn { padding: 11px 18px; font-size: 16px; text-decoration: none; }
-#btnRenameCat { padding: 4px 9px; font-size: 13px; margin-left: auto; }
+#btnRenameCat { padding: 6px 12px; min-height: 40px; font-size: 13.5px; margin-left: auto; }
+.fav { width: 44px; height: 44px; }
+.card-body .lines .tel { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; min-height: 40px; }
+.card-body .lines .tel::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--ic-phone) center / contain no-repeat; mask: var(--ic-phone) center / contain no-repeat; }
+.card-body .lines .tel:hover { filter: brightness(1.08); }
+#catSel { width: 100%; padding: 12px; border-radius: 6px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); font: inherit; font-size: 16px; }
 @media (max-width: 420px) { #btnRenameCat .label { display: none; } }
 #btnRenameCat svg { width: 14px; height: 14px; }
 .hint-box.scope { grid-column: 1 / -1; margin-bottom: 4px; }
@@ -359,7 +369,7 @@ main { padding-block: 16px 110px; }
 .home { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
 .home > section { min-width: 0; }
 html, body { overflow-x: hidden; }
-.sec-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1; text-transform: uppercase; letter-spacing: .03em; display: flex; align-items: baseline; gap: 10px; }
+.sec-title { margin: 0 0 12px; font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; text-transform: uppercase; letter-spacing: .03em; display: flex; align-items: baseline; gap: 10px; }
 .sec-title small { font-family: var(--font-body); font-size: 13px; letter-spacing: .08em; color: var(--muted); }
 .sec-title .bar { flex: 1; height: 2px; background: var(--line); align-self: center; }
 .hint-box { border: 2px dashed var(--line); border-radius: 6px; padding: 12px 14px; color: var(--muted); font-size: 14.5px; }
@@ -374,10 +384,14 @@ html, body { overflow-x: hidden; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; }
 .tile { border: 0; text-align: left; background: var(--surface); color: var(--ink); border-radius: 6px; padding: 14px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; border-left: 6px solid var(--dc, var(--line)); }
 .tile:hover { outline: 2px solid var(--accent); }
-.tile .tn { font-family: var(--font-display); font-size: 38px; line-height: 1; color: var(--accent); }
+.tile .tn { font-family: var(--font-display); font-size: 34px; line-height: 1; color: var(--ink); }
+.tile .tl small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.tile.urg { background: var(--urg); color: var(--urg-ink); border-left-color: var(--urg); }
+.tile.urg .tn, .tile.urg .tl small { color: var(--urg-ink); }
+.tile.fam { box-shadow: 4px 4px 0 var(--blue); }
 .tile .tl { font-weight: 700; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
-.tile.all { background: var(--accent); color: var(--accent-ink); border-left-color: var(--accent); box-shadow: 4px 4px 0 var(--blue); transform: rotate(-1deg); }
-.tile.all .tn { color: var(--accent-ink); }
+.tile.all { background: transparent; border: 2px dashed var(--line); }
+.tile.all .tn { color: var(--muted); }
 .tile.favs { background: var(--blue); border-left-color: var(--blue); color: #fff; }
 .tile.favs .tn { color: #fff; }
 </style>
@@ -434,7 +448,7 @@ html, body { overflow-x: hidden; }
   <div class="status"><span id="count">Chargement de l'annuaire…</span><button class="btn" type="button" id="btnRenameCat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Renommer<span class="label"> la catégorie</span></button><span id="sync"></span></div>
   <div class="list" id="list"></div>
 </main>
-<button class="fab" id="btnAdd" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Contact</button>
+<button class="fab" id="btnAdd" type="button" hidden aria-label="Ajouter une fiche" title="Ajouter une fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>
 
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -477,7 +491,16 @@ html, body { overflow-x: hidden; }
   const CFG = window.ANNUAIRE_CONFIG || {};
   let sb = null, uid = null, canWrite = false, isAdmin = false, membres = [];
   let contacts = [], byId = new Map(), history = [];
-  const HOME = "Accueil", ALL = "Toutes", FAV = "Favoris";
+  const HOME = "Accueil", ALL = "Toutes", FAV = "Favoris", URG = "Urgences";
+  // familles : regroupent plusieurs catégories sous une seule tuile / étiquette
+  const FAMS = [
+    { key: "fam:Addicto", label: "Addictologie", all: "Toute l'addictologie", prefix: "Addicto · ", test: (k) => /^Addicto · /.test(k) || ["CSAPA", "CAARUD", "Addictologie"].includes(k) },
+    { key: "fam:Psy", label: "Psychiatrie", all: "Toute la psychiatrie", prefix: "Psy · ", test: (k) => /^Psy · /.test(k) || k === "Psychiatrie" },
+  ];
+  const famByKey = (k) => FAMS.find((f) => f.key === k) || null;
+  const famOf = (k) => FAMS.find((f) => f.test(k)) || null;
+  const isSpecial = (k) => [HOME, ALL, FAV].includes(k) || /^fam:/.test(k);
+  const shortCat = (k) => { const f = famOf(k); return f && k.startsWith(f.prefix) ? k.slice(f.prefix.length) : k; };
   let q = "", cat = HOME, openNotes = new Set(), openCards = new Set();
   let favs = new Set(), favLocal = false, recents = [];
   let names = {};
@@ -555,6 +578,7 @@ html, body { overflow-x: hidden; }
   // ---------- recherche ----------
   function matches(c) {
     if (cat === FAV) { if (!favs.has(c.id)) return false; }
+    else if (/^fam:/.test(cat)) { const f = famByKey(cat); if (!f || !f.test(c.categorie || "Autres")) return false; }
     else if (cat !== HOME && cat !== ALL && (c.categorie || "Autres") !== cat) return false;
     const raw = q.trim();
     if (!raw) return true;
@@ -648,10 +672,13 @@ html, body { overflow-x: hidden; }
         : '<div class="hint-box">Touchez l\'étoile ' + STAR + " d'une fiche pour l'ajouter à vos favoris. Chacun a les siens.</div>") +
       "</section>";
     // 3. catégories
-    const keys = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, "fr"));
+    const tile = (key, n, label, cls, sub, color) => '<button type="button" class="tile' + (cls ? " " + cls : "") + '" data-cat="' + esc(key) + '"' + (color ? ' style="--dc:' + color + '"' : "") + '><span class="tn">' + n + '</span><span class="tl">' + esc(label) + (sub ? '<small>' + esc(sub) + "</small>" : "") + "</span></button>";
+    const loose = Object.keys(counts).filter((k) => k !== URG && !famOf(k)).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, "fr"));
     h += '<section><h2 class="sec-title">Catégories<span class="bar"></span></h2><div class="tiles">' +
-      '<button type="button" class="tile all" data-cat="' + ALL + '"><span class="tn">' + contacts.length + '</span><span class="tl">Tout l\'annuaire A–Z</span></button>' +
-      keys.map((k) => '<button type="button" class="tile" data-cat="' + esc(k) + '" style="--dc:' + catColor(k) + '"><span class="tn">' + counts[k] + '</span><span class="tl">' + esc(k) + "</span></button>").join("") +
+      (counts[URG] ? tile(URG, counts[URG], URG, "urg") : "") +
+      FAMS.map((f) => { const ks = Object.keys(counts).filter(f.test); const n = ks.reduce((t, k) => t + counts[k], 0); return n ? tile(f.key, n, f.label, "fam", ks.length > 1 ? ks.length + " sous-catégories" : "", catColor(f.label)) : ""; }).join("") +
+      loose.map((k) => tile(k, counts[k], k, "", "", catColor(k))).join("") +
+      tile(ALL, contacts.length, "Tout l'annuaire", "all") +
       "</div></section>";
     return h;
   }
@@ -659,19 +686,27 @@ html, body { overflow-x: hidden; }
   function render() {
     const counts = {};
     contacts.forEach((c) => { const k = c.categorie || "Autres"; counts[k] = (counts[k] || 0) + 1; });
-    if (![HOME, ALL, FAV].includes(cat) && !counts[cat] && loaded) cat = HOME;
+    if (/^fam:/.test(cat)) { const f = famByKey(cat); if (loaded && !(f && Object.keys(counts).some(f.test))) cat = HOME; }
+    else if (![HOME, ALL, FAV].includes(cat) && !counts[cat] && loaded) cat = HOME;
     const isHome = cat === HOME && !q.trim();
     if (loaded && $("#sheet").hidden && $("#tuto").hidden) { if (!isHome && navState() === "") navPush("list"); else if (isHome && navState() === "list") navPop("list"); }
     const favN = contacts.filter((c) => favs.has(c.id)).length;
-    const chips = [HOME, ALL].concat(favN ? [FAV] : [], Object.keys(counts).sort((a, b) => a.localeCompare(b, "fr")));
+    const curFam = /^fam:/.test(cat) ? famByKey(cat) : (!isSpecial(cat) ? famOf(cat) : null);
+    const famCount = (f) => Object.keys(counts).filter(f.test).reduce((t, k) => t + counts[k], 0);
+    const chips = curFam
+      ? [HOME, curFam.key].concat(Object.keys(counts).filter(curFam.test).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, "fr")))
+      : [HOME, ALL].concat(favN ? [FAV] : [], counts[URG] ? [URG] : [], FAMS.filter((f) => famCount(f)).map((f) => f.key),
+          Object.keys(counts).filter((k) => k !== URG && !famOf(k)).sort((a, b) => a.localeCompare(b, "fr")));
     $("#cats").hidden = isHome;
     $("#cats").innerHTML = chips.map((k) => {
-      const n = k === HOME ? "" : k === ALL ? contacts.length : k === FAV ? favN : counts[k];
-      const label = k === HOME ? "← Accueil" : k === ALL ? "Tout" : k === FAV ? "★ Favoris" : k;
-      return '<button class="cat' + (k === HOME ? " home" : "") + '" data-cat="' + esc(k) + '" aria-pressed="' + (k === cat && k !== HOME) + '">' + esc(label) + (n !== "" ? '<span class="n">' + n + "</span>" : "") + "</button>";
+      const fk = famByKey(k);
+      const n = k === HOME ? "" : k === ALL ? contacts.length : k === FAV ? favN : fk ? famCount(fk) : counts[k];
+      const label = k === HOME ? "← Accueil" : k === ALL ? "Tout" : k === FAV ? "★ Favoris" : fk ? (curFam ? fk.all : fk.label) : (curFam ? shortCat(k) : k);
+      return '<button class="cat' + (k === HOME ? " home" : "") + (k === URG ? " urg" : "") + '" data-cat="' + esc(k) + '" aria-pressed="' + (k === cat && k !== HOME) + '">' + esc(label) + (n !== "" ? '<span class="n">' + n + "</span>" : "") + "</button>";
     }).join("");
 
-    $("#btnRenameCat").hidden = !(canWrite && loaded && !q.trim() && ![HOME, ALL, FAV].includes(cat));
+    $("#btnRenameCat").hidden = !(canWrite && loaded && !q.trim() && !isSpecial(cat));
+    document.querySelector(".status").hidden = isHome;
     if (!loaded) { $("#count").textContent = "Chargement de l'annuaire…"; return; }
     if (isHome) {
       $("#count").textContent = contacts.length + " contacts";
@@ -698,7 +733,7 @@ html, body { overflow-x: hidden; }
       const inCat = (c) => { const n = norm(c.categorie); return hl.every((t) => n.includes(t)); };
       const g1 = shown.filter(inName), g2 = shown.filter((c) => !inName(c) && inCat(c)), g3 = shown.filter((c) => !inName(c) && !inCat(c));
       const qq = "« " + esc(q.trim()) + " »";
-      const scope = cat !== HOME && cat !== ALL ? '<div class="hint-box scope">Recherche limitée à <b>' + esc(cat === FAV ? "mes favoris" : cat) + '</b>. <button type="button" class="linkbtn" data-cat="' + ALL + '">Chercher dans tout l\'annuaire</button></div>' : "";
+      const scope = cat !== HOME && cat !== ALL ? '<div class="hint-box scope">Recherche limitée à <b>' + esc(cat === FAV ? "mes favoris" : famByKey(cat) ? famByKey(cat).label : cat) + '</b>. <button type="button" class="linkbtn" data-cat="' + ALL + '">Chercher dans tout l\'annuaire</button></div>' : "";
       const grp = (title, list) => list.length ? '<div class="letter grp">' + title + "<small>" + list.length + "</small></div>" + list.map((c) => cardHtml(c, hl, auto)).join("") : "";
       $("#list").innerHTML = scope + grp("Nom contenant " + qq, g1) + grp("Catégorie contenant " + qq, g2) + grp((g1.length || g2.length ? "Autres fiches mentionnant " : "Fiches mentionnant ") + qq, g3);
       return;
@@ -814,7 +849,7 @@ html, body { overflow-x: hidden; }
     const row = document.createElement("div");
     row.className = "telrow";
     row.innerHTML =
-      '<input class="tl" id="tl-' + n + '" placeholder="Nom ou rôle (facultatif)" aria-label="Nom ou rôle" value="' + esc(label) + '">' +
+      '<input class="tl" id="tl-' + n + '" placeholder="Qui ? (facultatif)" aria-label="Nom ou rôle (facultatif)" value="' + esc(label) + '">' +
       '<input class="tn" id="tn-' + n + '" placeholder="Numéro" aria-label="Numéro" inputmode="tel" value="' + esc(num) + '">' +
       '<button type="button" class="btn ghost teldel" data-teldel="1" aria-label="Supprimer ce numéro" title="Supprimer ce numéro">✕</button>';
     $("#telRows").appendChild(row);
@@ -982,22 +1017,20 @@ html, body { overflow-x: hidden; }
 
   async function openEditor(id) {
     const c = id ? byId.get(id) : null;
-    const base = c ? pick(c) : pick({ categorie: [HOME, ALL, FAV].includes(cat) ? "" : cat });
+    const base = c ? pick(c) : pick({ categorie: isSpecial(cat) ? "" : cat });
     editor = { id, base, baseRev: c ? (c.rev || 0) : 0, busy: false, remote: false, conflicts: null };
     openSheet("edit", id ? "Modifier la fiche" : "Nouveau contact");
-    const catList = [...new Set(contacts.map((x) => x.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+    const catList = [...new Set(contacts.map((x) => x.categorie).filter(Boolean).concat(base.categorie ? [base.categorie] : []))].sort((a, b) => a.localeCompare(b, "fr"));
     $("#sheetBody").innerHTML =
       '<div id="edWarn"></div>' +
       field("nom", "Nom", base.nom, "input") +
       '<div class="field"><label id="catLabel">Catégorie</label><input type="hidden" id="f-categorie" value="' + esc(base.categorie) + '">' +
-      '<div class="catpick" role="radiogroup" aria-labelledby="catLabel">' +
-      catList.map((k) => '<button type="button" class="cat" role="radio" data-pick="' + esc(k) + '" aria-checked="' + (k === base.categorie) + '">' + esc(k) + "</button>").join("") +
-      '<button type="button" class="cat newcat" id="catNewBtn" aria-expanded="false">+ Nouvelle catégorie</button></div>' +
+      '<select id="catSel" aria-labelledby="catLabel">' + catOptions(catList, base.categorie) + "</select>" +
       '<div class="newcat-row" id="catNewRow" hidden><input id="catNew" placeholder="Nom de la nouvelle catégorie" maxlength="40"><button type="button" class="btn primary" id="catNewOk">Créer</button></div></div>' +
       '<div class="field"><label id="telLabel">Téléphones</label>' +
       '<div class="telrows" id="telRows" role="group" aria-labelledby="telLabel"></div>' +
       '<button type="button" class="btn addtel" id="telAdd">+ Ajouter un numéro</button>' +
-      '<p class="hint">Remplissez la nouvelle ligne, puis cliquez sur « Enregistrer » en bas.</p>' +
+      '<p class="hint" id="telHint" hidden>Remplissez la nouvelle ligne, puis « Enregistrer » en bas.</p>' +
       '<input type="hidden" id="f-telephones"></div>' +
       '<div id="edDup"></div>' +
       field("email", "E-mails", base.email, "textarea") +
@@ -1024,21 +1057,27 @@ html, body { overflow-x: hidden; }
       lease(); editor.timer = setInterval(lease, 30000);
     }
   }
+  function catOptions(list, current) {
+    const opt = (k) => '<option value="' + esc(k) + '"' + (k === current ? " selected" : "") + ">" + esc(shortCat(k)) + "</option>";
+    const groups = [["Urgences", list.filter((k) => k === URG)]].concat(FAMS.map((f) => [f.label, list.filter(f.test)]), [["Autres catégories", list.filter((k) => k !== URG && !famOf(k))]]);
+    return '<option value=""' + (current ? "" : " selected") + ">— Choisir une catégorie —</option>" +
+      groups.filter(([, ks]) => ks.length).map(([g, ks]) => '<optgroup label="' + esc(g) + '">' + ks.map(opt).join("") + "</optgroup>").join("") +
+      '<option value="__new">+ Nouvelle catégorie…</option>';
+  }
   function pickCat(name) {
     $("#f-categorie").value = name;
-    document.querySelectorAll(".catpick [data-pick]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.pick === name)));
+    const sel = $("#catSel"); if (sel) sel.value = name;
   }
   function createCat() {
     const name = $("#catNew").value.trim().replace(/\s+/g, " ");
     if (!name) { $("#catNew").focus(); return; }
-    const existing = [...document.querySelectorAll(".catpick [data-pick]")].find((b) => norm(b.dataset.pick) === norm(name));
+    const existing = [...$("#catSel").options].find((o) => o.value !== "__new" && o.value && norm(o.value) === norm(name));
     if (!existing) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "cat"; b.setAttribute("role", "radio"); b.dataset.pick = name; b.textContent = name;
-      $("#catNewBtn").before(b);
+      const o = document.createElement("option"); o.value = name; o.textContent = name;
+      $("#catSel").insertBefore(o, $("#catSel").querySelector('option[value="__new"]'));
     }
-    pickCat(existing ? existing.dataset.pick : name);
-    $("#catNew").value = ""; $("#catNewRow").hidden = true; $("#catNewBtn").setAttribute("aria-expanded", "false");
+    pickCat(existing ? existing.value : name);
+    $("#catNew").value = ""; $("#catNewRow").hidden = true;
     toast(existing ? "Cette catégorie existe déjà, elle est sélectionnée." : "Catégorie « " + name + " » créée.");
   }
   function field(k, label, v, kind, ph) {
@@ -1474,6 +1513,11 @@ html, body { overflow-x: hidden; }
   $("#sheetClose").addEventListener("click", closeSheet);
   $("#sheet").addEventListener("click", (e) => { if (e.target === $("#sheet")) closeSheet(); });
   $("#sheet").addEventListener("change", async (e) => {
+    if (e.target.id === "catSel") {
+      if (e.target.value === "__new") { e.target.value = $("#f-categorie").value; $("#catNewRow").hidden = false; $("#catNew").focus(); }
+      else pickCat(e.target.value);
+      return;
+    }
     if (e.target.id === "impFile" && e.target.files[0]) { await loadImportFile(e.target.files[0]); e.target.value = ""; return; }
     if (e.target.dataset.imp !== undefined && imp) { imp.rows[+e.target.dataset.imp].on = e.target.checked; const n = imp.rows.filter((r) => r.on).length; $("#impGo").disabled = !n; $("#impGo").textContent = "Importer " + n + " fiche" + (n > 1 ? "s" : ""); return; }
     if (e.target.id === "accFile" && e.target.files[0]) { const t = await readTextFile(e.target.files[0]); const ta = $("#accBulk"); ta.value = (ta.value ? ta.value + "\n" : "") + t; e.target.value = ""; toast(parseEmailList(t).length + " adresse(s) trouvée(s) dans le fichier. Vérifiez puis « Autoriser toute la liste »."); return; } if (e.target.name === "cmpKeep" && cmp) { cmp.keep = e.target.value; renderCompare(); } });
@@ -1510,7 +1554,7 @@ html, body { overflow-x: hidden; }
     if (t.dataset.pick !== undefined) { pickCat(t.dataset.pick); return; }
     if (t.id === "catNewBtn") { $("#catNewRow").hidden = false; t.setAttribute("aria-expanded", "true"); $("#catNew").focus(); return; }
     if (t.id === "catNewOk") { createCat(); return; }
-    if (t.id === "telAdd") { addTelRow("", "", true); return; }
+    if (t.id === "telAdd") { addTelRow("", "", true); const th = $("#telHint"); if (th) th.hidden = false; return; }
     if (t.id === "edDupSave") { editor.dupOk = true; saveEditor(null); return; }
     if (t.id === "mDups") { await loadNotDups(); openDupReport(); return; }
     if (t.id === "dupShowIgn") { openDupReport(true); return; }
