@@ -89,6 +89,10 @@ header.top::after { content: ""; display: block; height: 4px; background: linear
 
 main { padding-block: 14px 60px; }
 .status { font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+.leavebar { width: 100%; } .leavebar p { margin: 0 0 8px; font-weight: 700; }
+.leave-btns { display: flex; gap: 8px; } .leave-btns .btn { flex: 1; min-height: 44px; }
+.draftbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.draft-btns { display: flex; gap: 8px; }
 .notice { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
 .list { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; }
 .letter { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 8px; font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1; color: var(--accent); }
@@ -799,7 +803,7 @@ html, body { overflow-x: hidden; }
   window.addEventListener("popstate", () => {
     if (skipPop) { skipPop--; return; }
     if (!$("#tuto").hidden) { closeTutoCore(); return; }
-    if (!$("#sheet").hidden) { closeSheetCore(); return; }
+    if (!$("#sheet").hidden) { if (isDirty()) { navPush("sheet"); askLeave(); return; } closeSheetCore(); return; }
     if (cat !== HOME || q.trim()) goHome();
   });
 
@@ -813,7 +817,34 @@ html, body { overflow-x: hidden; }
     // une autre fenêtre peut s'ouvrir juste après (ex. comparer) : on ne recule que si rien n'est rouvert
     setTimeout(() => { if ($("#sheet").hidden) navPop("sheet"); }, 60);
   }
+  // ---------- saisie en cours : pas de fermeture par erreur, et brouillon de secours ----------
+  const DRAFT_KEY = "annubus-brouillon";
+  const isDirty = () => !!(editor && editor.initial && $("#sheet").dataset.mode === "edit" && $("#f-nom") && JSON.stringify(formValues()) !== editor.initial);
+  function requestClose() { if (isDirty()) askLeave(); else closeSheet(); }
+  function askLeave() {
+    if ($("#leaveBar")) { $("#leaveBar").scrollIntoView({ block: "nearest" }); return; }
+    editor.footSave = $("#sheetFoot").innerHTML;
+    $("#sheetFoot").innerHTML = '<div class="leavebar" id="leaveBar" role="alertdialog" aria-label="Modifications non enregistrées"><p>Vous avez des modifications non enregistrées.</p>' +
+      '<div class="leave-btns"><button class="btn danger" id="lvDrop">Abandonner</button><button class="btn" id="lvStay">Continuer</button><button class="btn primary" id="lvSave">Enregistrer</button></div></div>';
+    $("#lvStay").focus();
+  }
+  function restoreFoot() { if (editor && editor.footSave != null) { $("#sheetFoot").innerHTML = editor.footSave; editor.footSave = null; } }
+  function saveDraft() {
+    if (!isDirty()) { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} return; }
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ id: editor.id || "", v: formValues(), at: Date.now() })); } catch (e) {}
+  }
+  function loadDraft(id) {
+    try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); if (d && d.id === (id || "") && Date.now() - d.at < 7 * 864e5) return d; } catch (e) {}
+    return null;
+  }
+  function applyDraft(v) {
+    FIELDS.forEach(([k]) => { const el = document.getElementById("f-" + k); if (el && k !== "telephones" && v[k] != null) el.value = v[k]; });
+    if (v.categorie && ![...$("#catSel").options].some((o) => o.value === v.categorie)) { const o = document.createElement("option"); o.value = o.textContent = v.categorie; $("#catSel").insertBefore(o, $("#catSel").querySelector('option[value="__new"]')); }
+    pickCat(v.categorie || "");
+    $("#telRows").innerHTML = ""; parseTels(v.telephones || "").forEach((t) => addTelRow(t.label, t.num)); if (!v.telephones) addTelRow("", "");
+  }
   function closeSheetCore() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
     if (editor && editor.timer) clearInterval(editor.timer);
     if (editor && editor.id && sb) sb.from("verrous").delete().eq("contact_id", editor.id).eq("par", uid).then(() => {}, () => {});
     editor = null; $("#sheet").hidden = true; $("#sheet").dataset.mode = ""; document.body.style.overflow = "";
@@ -1042,9 +1073,17 @@ html, body { overflow-x: hidden; }
       '<div style="display:flex;gap:8px"><button class="btn" id="edCancel">Annuler</button><button class="btn primary" id="edSave">Enregistrer</button></div>';
     parseTels(base.telephones).forEach((t) => addTelRow(t.label, t.num));
     if (!base.telephones) addTelRow("", "");
+    editor.initial = JSON.stringify(formValues());
+    const draft = loadDraft(id);
+    if (draft && JSON.stringify(draft.v) !== editor.initial) {
+      const mins = Math.max(1, Math.round((Date.now() - draft.at) / 60000));
+      const ago = mins < 60 ? mins + " min" : mins < 1440 ? Math.round(mins / 60) + " h" : Math.round(mins / 1440) + " j";
+      $("#sheetBody").insertAdjacentHTML("afterbegin", '<div class="notice draftbar" id="draftBar"><span>Une saisie non enregistrée' + (draft.v.nom ? " (« " + esc(draft.v.nom) + " »)" : "") + " a été retrouvée, il y a " + ago + '.</span><span class="draft-btns"><button type="button" class="btn" id="draftNo">Ignorer</button><button type="button" class="btn primary" id="draftYes">Reprendre</button></span></div>');
+      editor.draft = draft.v;
+    }
     $("#f-nom").focus();
     editor.dups = []; editor.dupOk = false;
-    $("#sheetBody").addEventListener("input", (e) => { if (e.target.id === "f-nom" || e.target.classList.contains("tn")) { clearTimeout(dupTimer); dupTimer = setTimeout(checkDup, 350); } });
+    $("#sheetBody").addEventListener("input", (e) => { saveDraft(); if (e.target.id === "f-nom" || e.target.classList.contains("tn")) { clearTimeout(dupTimer); dupTimer = setTimeout(checkDup, 350); } });
     if (id) {
       const lease = async () => {
         try {
@@ -1510,12 +1549,13 @@ html, body { overflow-x: hidden; }
   $("#btnAdd").addEventListener("click", () => openEditor(null));
   $("#btnHist").addEventListener("click", () => openHistory(null));
   $("#btnMenu").addEventListener("click", openMenu);
-  $("#sheetClose").addEventListener("click", closeSheet);
-  $("#sheet").addEventListener("click", (e) => { if (e.target === $("#sheet")) closeSheet(); });
+  $("#sheetClose").addEventListener("click", requestClose);
+  // toucher à côté de la fenêtre : on ferme seulement s'il n'y a rien en cours de saisie
+  $("#sheet").addEventListener("click", (e) => { if (e.target === $("#sheet")) requestClose(); });
   $("#sheet").addEventListener("change", async (e) => {
     if (e.target.id === "catSel") {
       if (e.target.value === "__new") { e.target.value = $("#f-categorie").value; $("#catNewRow").hidden = false; $("#catNew").focus(); }
-      else pickCat(e.target.value);
+      else { pickCat(e.target.value); saveDraft(); }
       return;
     }
     if (e.target.id === "impFile" && e.target.files[0]) { await loadImportFile(e.target.files[0]); e.target.value = ""; return; }
@@ -1524,7 +1564,7 @@ html, body { overflow-x: hidden; }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.id === "catNew") { e.preventDefault(); createCat(); return; }
     if (e.key === "Enter" && e.target.id === "rcName") { e.preventDefault(); doRenameCat(); return; }
-    if (e.key === "Escape" && !$("#sheet").hidden) closeSheet();
+    if (e.key === "Escape" && !$("#sheet").hidden) requestClose();
   });
 
   function toggleCard(card) {
@@ -1602,7 +1642,12 @@ html, body { overflow-x: hidden; }
     switch (t.id) {
       case "edSave": saveEditor(null); break;
       case "edResolve": saveEditor(readChoices()); break;
-      case "edCancel": closeSheet(); break;
+      case "edCancel": requestClose(); break;
+      case "lvDrop": editor.initial = null; closeSheet(); break;
+      case "lvStay": restoreFoot(); break;
+      case "lvSave": restoreFoot(); saveEditor(null); break;
+      case "draftYes": applyDraft(editor.draft); $("#draftBar").remove(); saveDraft(); toast("Saisie reprise. Pensez à « Enregistrer »."); break;
+      case "draftNo": $("#draftBar").remove(); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} break;
       case "edDel": confirmDelete(); break;
       case "delNo": $("#sheetFoot").innerHTML = '<button class="btn danger" id="edDel">Supprimer</button><div style="display:flex;gap:8px"><button class="btn" id="edCancel">Annuler</button><button class="btn primary" id="edSave">Enregistrer</button></div>'; break;
       case "delYes": doDelete(); break;
